@@ -3,7 +3,7 @@
 
 This is a maintainable, scalable Java-based framework for automated API testing built with **JUnit 5** and **Jackson**.
 
-The framework follows the layered architecture pattern (**Payloads - Requests - Checks**) described in *Testing Web APIs* by Mark Winteringham. The **Requests** layer currently uses **Rest-Assured**.
+The framework follows the layered architecture pattern (**Payloads → Checks ← Requests**) described in *Testing Web APIs* by Mark Winteringham. The **Requests** layer currently uses **Rest-Assured**.
 
 
 
