@@ -9,7 +9,7 @@ public class BookingResponse {
     @JsonProperty
     private Booking booking;
 
-    public int getBookingid() {
+    public int getBookingId() {
         return bookingid;
     }
 

@@ -141,14 +141,14 @@ public class BookingApiIT {
         ApiLogger.log("authToken:", authToken);
 
         Response deleteResponse = BookingApi.deleteBooking(
-                createdBookingResponse.getBookingid(),
+                createdBookingResponse.getBookingId(),
                 authToken);
 
         // assertEquals(202, deleteResponse.getStatusCode());
         assertEquals(201, deleteResponse.getStatusCode()); // Normally should be 202.
 
         // Verify the booking no longer exists:
-        int bookingId = createdBookingResponse.getBookingid();
+        int bookingId = createdBookingResponse.getBookingId();
         Response getResponse = BookingApi.getBookingById(bookingId);
         assertEquals(404, getResponse.getStatusCode());
     }
