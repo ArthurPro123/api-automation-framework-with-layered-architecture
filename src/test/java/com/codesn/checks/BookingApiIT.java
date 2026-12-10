@@ -118,7 +118,7 @@ public class BookingApiIT {
         );
 
         Booking payload = new Booking(
-                1,
+                // 1,
                 "Mark",
                 "Twain",
                 "user@mail.com",
