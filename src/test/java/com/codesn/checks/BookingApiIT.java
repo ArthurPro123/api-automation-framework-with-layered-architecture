@@ -84,7 +84,7 @@ public class BookingApiIT {
 
         Response postResponse = BookingApi.postBooking(payload);
 
-        ApiLogger.log("Create Booking", postResponse);
+        ApiLogger.log("Booking Created", postResponse);
 
         // assertEquals(201, response.getStatusCode());
         // Note: Although 201 Created is preferred for POST, this API returns 200
@@ -148,7 +148,7 @@ public class BookingApiIT {
         String authToken = authResponse.then().extract().path("token");
 
         // For debugging:
-        ApiLogger.log("authToken:", authToken);
+        ApiLogger.log("Extracted auth token", authToken);
 
         Response deleteResponse = BookingApi.deleteBooking(
                 bookingId,
