@@ -35,9 +35,9 @@ public class BookingApiIT {
     @Tag("smoke")
     @Tag("regression")
     @Tag("SLO")
-    public void getBookingSummaryReturns200() {
+    public void getBookingIdsReturns200() {
 
-        Response response = BookingApi.getBookingSummary();
+        Response response = BookingApi.getBookingIds();
 
         assertEquals(200, response.getStatusCode());
 

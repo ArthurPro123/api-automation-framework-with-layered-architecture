@@ -10,7 +10,7 @@ public class BookingApi extends BaseApi {
 
     private static final String apiUrl = baseApiUrl + "booking/";
 
-    public static Response getBookingSummary(){
+    public static Response getBookingIds(){
         return given().get(apiUrl);
     }
 
