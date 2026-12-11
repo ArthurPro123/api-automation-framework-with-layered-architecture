@@ -3,7 +3,7 @@ package com.codesn.checks;
 import com.codesn.payloads.Auth;
 import com.codesn.payloads.Booking;
 import com.codesn.payloads.BookingDates;
-import com.codesn.payloads.BookingResponse;
+import com.codesn.payloads.CreatedBookingResponse;
 
 import com.codesn.requests.AuthApi;
 import com.codesn.requests.BookingApi;
@@ -87,30 +87,40 @@ public class BookingApiIT {
         ApiLogger.log("Create Booking", postResponse);
 
         // assertEquals(201, response.getStatusCode());
-        assertEquals(200, postResponse.getStatusCode()); // Normally should be 201.
+        // Note: Although 201 Created is preferred for POST, this API returns 200
+        assertEquals(200, postResponse.getStatusCode()); 
+
+
+        CreatedBookingResponse createdBooking = postResponse.as(CreatedBookingResponse.class);
+
+        assertNotNull(createdBooking.getBooking());
 
         // Verify that a bookingid was returned:
-        int bookingId = postResponse.jsonPath().getInt("bookingid");
+        // int bookingId = postResponse.jsonPath().getInt("bookingid");
+        int bookingId = createdBooking.getBookingId();
         assertTrue(bookingId > 0, "bookingid should be greater than 0");
 
 
         // Verify that the booking was saved:
         Response getResponse = BookingApi.getBookingById(bookingId);
-
         assertEquals(200, getResponse.getStatusCode());
-        assertTrue(getResponse.jsonPath().getBoolean("depositpaid"));
-        assertEquals(120, getResponse.jsonPath().getInt("totalprice"));
-        assertEquals("Mark", getResponse.jsonPath().getString("firstname"));
-        assertEquals("Twain", getResponse.jsonPath().getString("lastname"));
-        assertEquals("Breakfast", getResponse.jsonPath().getString("additionalneeds"));
 
+        Booking fetchedBooking = getResponse.as(Booking.class);
+
+        assertEquals(payload.getFirstname(),       fetchedBooking.getFirstname());
+        assertEquals(payload.getLastname(),        fetchedBooking.getLastname());
+        assertEquals(payload.getTotalprice(),      fetchedBooking.getTotalprice());
+        assertEquals(payload.isDepositpaid(),      fetchedBooking.isDepositpaid());
+        assertEquals(payload.getAdditionalneeds(), fetchedBooking.getAdditionalneeds());
+        assertEquals(dates.getCheckin(),           fetchedBooking.getBookingdates().getCheckin());
+        assertEquals(dates.getCheckout(),          fetchedBooking.getBookingdates().getCheckout());
     }
 
 
     @Test
     @Tag("smoke")
     @Tag("regression")
-    public void deleteBookingReturns202() {
+    public void deleteBookingReturns204() {
 
         BookingDates dates = new BookingDates(
                 LocalDate.of( 2027 , 2 , 1 ),
@@ -118,7 +128,6 @@ public class BookingApiIT {
         );
 
         Booking payload = new Booking(
-                // 1,
                 "Mark",
                 "Twain",
                 "user@mail.com",
@@ -130,7 +139,8 @@ public class BookingApiIT {
         );
 
         Response bookingResponse = BookingApi.postBooking(payload);
-        BookingResponse createdBookingResponse = bookingResponse.as(BookingResponse.class);
+        CreatedBookingResponse createdBooking = bookingResponse.as(CreatedBookingResponse.class);
+        int bookingId = createdBooking.getBookingId();
 
         Auth auth = new Auth("admin", "password123");
 
@@ -141,14 +151,15 @@ public class BookingApiIT {
         ApiLogger.log("authToken:", authToken);
 
         Response deleteResponse = BookingApi.deleteBooking(
-                createdBookingResponse.getBookingId(),
+                bookingId,
                 authToken);
 
-        // assertEquals(202, deleteResponse.getStatusCode());
-        assertEquals(201, deleteResponse.getStatusCode()); // Normally should be 202.
+        // assertEquals(204, deleteResponse.getStatusCode());
+        // DELETE usually returns 204 (No Content)
+        // But this API returns 201 on successful DELETE.
+        assertEquals(201, deleteResponse.getStatusCode());
 
         // Verify the booking no longer exists:
-        int bookingId = createdBookingResponse.getBookingId();
         Response getResponse = BookingApi.getBookingById(bookingId);
         assertEquals(404, getResponse.getStatusCode());
     }

@@ -2,7 +2,7 @@ package com.codesn.payloads;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-public class BookingResponse {
+public class CreatedBookingResponse {
 
     @JsonProperty
     private int bookingid;

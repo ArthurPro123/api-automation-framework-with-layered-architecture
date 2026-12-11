@@ -4,7 +4,7 @@ package com.codesn.checks;
 
 import com.codesn.payloads.Booking;
 import com.codesn.payloads.BookingDates;
-import com.codesn.payloads.BookingResponse;
+import com.codesn.payloads.CreatedBookingResponse;
 import com.codesn.payloads.Auth;
 
 import com.codesn.requests.BookingApi;
@@ -98,8 +98,7 @@ public class TypingIT {
         );
 
         Response bookingResponse = BookingApi.postBooking(payload);
-        // BookingResponse createdBookingResponse = bookingResponse.as(BookingResponse.class);
-        BookingResponse createdBooking = bookingResponse.as(BookingResponse.class);
+        CreatedBookingResponse createdBooking = bookingResponse.as(CreatedBookingResponse.class);
 
         Auth auth = new Auth("admin", "password123");
         Response authResponse = AuthApi.postAuth(auth);
@@ -110,8 +109,8 @@ public class TypingIT {
         ApiLogger.log("auth token", authToken);
 
         Response deleteResponse = BookingApi.deleteBooking(
-            // createdBookingResponse.getBookingId(),
-            bookingResponse.jsonPath().getInt("bookingid"),
+            // bookingResponse.jsonPath().getInt("bookingid"),
+            createdBooking.getBookingId(),
             authToken
         );
 
@@ -119,7 +118,6 @@ public class TypingIT {
 
         // Verify the booking no longer exists:
         Response getResponse = BookingApi.getBookingById(
-            // createdBookingResponse.getBookingId()
             createdBooking.getBookingId()
         );
         assertEquals(404, getResponse.getStatusCode());
