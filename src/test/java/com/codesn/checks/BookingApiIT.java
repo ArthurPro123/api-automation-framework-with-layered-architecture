@@ -47,14 +47,14 @@ public class BookingApiIT {
         assertTrue(response.getContentType().contains("application/json"));
 
         // Verify that every booking summary contains a positive bookingid:
-        List<Map<String, Object>> bookingSummaries = response.jsonPath().getList("$"); // "$" means "the root of the JSON document".
+        List<Map<String, Object>> bookingIds = response.jsonPath().getList("$"); // "$" means "the root of the JSON document".
 
-        for (Map<String, Object> summary : bookingSummaries) {
+        for (Map<String, Object> entry : bookingIds) {
 
-            assertTrue(summary.containsKey("bookingid"),
-                    "Each summary entry should contain 'bookingid'");
+            assertTrue(entry.containsKey("bookingid"),
+                    "Each entry should contain 'bookingid'");
 
-            Object id = summary.get("bookingid");
+            Object id = entry.get("bookingid");
             assertTrue((Integer) id > 0, "bookingid should be greater than 0");
         }
 
